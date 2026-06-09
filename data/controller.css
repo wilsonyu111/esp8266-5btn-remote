@@ -1,0 +1,74 @@
+.control-section {
+  background: rgba(0, 0, 0, 0.7);
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+.control-section h2 {
+  color: #26a9e0;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+.plug-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 15px 0;
+}
+.plug-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  border: 1px solid #444;
+}
+.plug-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  min-width: 120px;
+}
+.plug-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+.btn-on,
+.btn-off {
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 6px;
+  border: 2px solid #26a9e0;
+  background: rgba(0, 0, 0, 0.5);
+  color: #26a9e0;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-on:hover,
+.btn-off:hover {
+  background: rgba(38, 169, 224, 0.2);
+  color: #fff;
+}
+.btn-on.active {
+  background: #28a745;
+  border-color: #28a745;
+  color: #fff;
+}
+.btn-off.active {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+.nav-link {
+  display: inline-block;
+  margin: 10px 0;
+  color: #26a9e0;
+  text-decoration: none;
+}
+.nav-link:hover {
+  color: #85d6de;
+}

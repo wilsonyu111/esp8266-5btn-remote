@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>ESP credential portal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <script>
+    function populateFormFields(config) {
+      console.log("Populating form with config:", config);
+      if(config.ssid) document.getElementById('ssid').value = config.ssid;
+      if(config.pass) document.getElementById('pass').value = config.pass;
+      if(config.mqtt_broker_ip) document.getElementById('mqtt_broker_ip').value = config.mqtt_broker_ip;
+      if(config.mqtt_port) document.getElementById('mqtt_port').value = config.mqtt_port;
+      if(config.mqtt_client_id) document.getElementById('mqtt_client_id').value = config.mqtt_client_id;
+      if(config.mqtt_username) document.getElementById('mqtt_username').value = config.mqtt_username;
+      if(config.mqtt_password) document.getElementById('mqtt_password').value = config.mqtt_password;
+      if(config.mqtt_topic_base) document.getElementById('mqtt_topic_base').value = config.mqtt_topic_base;
+      if (config.wifi_enabled !== undefined) {
+        var el = document.getElementById('wifi_enabled');
+        if (el) el.value = config.wifi_enabled ? 'on' : 'off';
+      }
+      if (config.plugs && Array.isArray(config.plugs)) {
+        config.plugs.forEach(function(plug, i) {
+          var aliasEl = document.getElementById('plug' + (i + 1) + '_alias');
+          if (aliasEl) aliasEl.value = plug.alias !== undefined ? plug.alias : String(plug.id || (i + 1));
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      fetch('/config')
+        .then(response => response.json())
+        .then(config => {
+          populateFormFields(config);
+        })
+        .catch(err => {
+          console.log("Could not load config:", err);
+        });
+    });
+  </script>
+
+  <body>
+    <div class="main-block">
+      <form method="get" action="setting">
+        <div class="title">
+          <h2>tracker setup</h2>
+        </div>
+
+        <div class="info">
+          <div class="field">
+            <label for="wifi_enabled">WiFi:</label>
+            <select id="wifi_enabled" name="wifi_enabled" title="Enable or disable WiFi connection">
+              <option value="on" selected>On</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ssid">Wi-Fi SSID:</label>
+            <input
+              id="ssid"
+              name="ssid"
+              maxlength="25"
+              placeholder="Wi-Fi name"
+              required
+              title="Wi-Fi name"
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password:</label>
+            <input
+              id="pass"
+              name="pass"
+              maxlength="25"
+              placeholder="Password"
+              required
+              title="wifi password"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_broker_ip">MQTT Broker IP:</label>
+            <input
+              id="mqtt_broker_ip"
+              name="mqtt_broker_ip"
+              maxlength="15"
+              placeholder="192.168.0.230"
+              required
+              pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$"
+              title="Please enter a valid IPv4 address (e.g., 192.168.0.230)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_port">MQTT Port:</label>
+            <input
+              id="mqtt_port"
+              name="mqtt_port"
+              maxlength="5"
+              placeholder="1883"
+              type="number"
+              min="1"
+              max="65535"
+              required
+              title="Please enter a valid port number (1-65535)"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_client_id">MQTT Client ID:</label>
+            <input
+              id="mqtt_client_id"
+              name="mqtt_client_id"
+              maxlength="50"
+              placeholder="mqtt client id"
+              required
+              title="MQTT client identifier"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_username">MQTT Username:</label>
+            <input
+              id="mqtt_username"
+              name="mqtt_username"
+              maxlength="50"
+              placeholder="username"
+              required
+              title="MQTT username"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_password">MQTT Password:</label>
+            <input
+              id="mqtt_password"
+              name="mqtt_password"
+              maxlength="50"
+              placeholder="password"
+              required
+              title="MQTT password"
+            />
+          </div>
+
+          <div class="field">
+            <label for="mqtt_topic_base">MQTT Topic Base:</label>
+            <input
+              id="mqtt_topic_base"
+              name="mqtt_topic_base"
+              maxlength="100"
+              placeholder="esp32/sensors"
+              required
+              title="Base topic for MQTT messages"
+            />
+          </div>
+
+          <div class="field">
+            <label for="plug1_alias">Plug 1 alias:</label>
+            <input id="plug1_alias" name="plug1_alias" maxlength="50" placeholder="1" title="Alias (default 1)" />
+          </div>
+          <div class="field">
+            <label for="plug2_alias">Plug 2 alias:</label>
+            <input id="plug2_alias" name="plug2_alias" maxlength="50" placeholder="2" title="Alias (default 2)" />
+          </div>
+          <div class="field">
+            <label for="plug3_alias">Plug 3 alias:</label>
+            <input id="plug3_alias" name="plug3_alias" maxlength="50" placeholder="3" title="Alias (default 3)" />
+          </div>
+          <div class="field">
+            <label for="plug4_alias">Plug 4 alias:</label>
+            <input id="plug4_alias" name="plug4_alias" maxlength="50" placeholder="4" title="Alias (default 4)" />
+          </div>
+          <div class="field">
+            <label for="plug5_alias">Plug 5 alias:</label>
+            <input id="plug5_alias" name="plug5_alias" maxlength="50" placeholder="5" title="Alias (default 5)" />
+          </div>
+        </div>
+        <input class="button" type="submit" value="Submit" />
+      </form>
+      <div style="margin-top: 20px; text-align: center;">
+        <button type="button" class="button" onclick="window.location.href='/controller'" style="background-color: #26a9e0; margin-right: 10px;">Open Controller</button>
+        <button class="button" onclick="window.location.href='/reset'" style="background-color: #dc3545; margin-right: 10px;">Reset Settings</button>
+        <button class="button" onclick="window.location.href='/restart'" style="background-color: #28a745;">Restart Device</button>
+      </div>
+    </div>
+  </body>
+</html>

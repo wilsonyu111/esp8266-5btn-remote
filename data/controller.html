@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Controller</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="controller.css" />
+  </head>
+  <body>
+    <div class="main-block">
+      <div class="title">
+        <h1>Controller</h1>
+        <a href="/" class="nav-link">Back to Settings</a>
+      </div>
+
+      <div class="control-section">
+        <h2>Plugs</h2>
+        <div class="plug-list" id="plugList">
+          <!-- Plugs populated by JavaScript from /config -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        fetch('/config')
+          .then(response => response.json())
+          .then(config => {
+            renderPlugs(config);
+          })
+          .catch(err => {
+            console.error('Could not load config:', err);
+            renderPlugs({});
+          });
+      });
+
+      function renderPlugs(config) {
+        const plugs = (config.plugs && Array.isArray(config.plugs)) ? config.plugs : [];
+        const list = document.getElementById('plugList');
+        list.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const plug = plugs[i] || { id: i + 1, alias: String(i + 1), pin_number: 12 };
+          const id = plug.id !== undefined ? plug.id : (i + 1);
+          const alias = (plug.alias && plug.alias.trim() !== '') ? plug.alias.trim() : String(id);
+
+          const row = document.createElement('div');
+          row.className = 'plug-row';
+          row.innerHTML =
+            '<span class="plug-label" data-id="' + id + '">' + alias + '</span>' +
+            '<div class="plug-buttons">' +
+              '<button type="button" class="btn-on" data-id="' + id + '" data-status="on">On</button>' +
+              '<button type="button" class="btn-off" data-id="' + id + '" data-status="off">Off</button>' +
+            '</div>';
+          list.appendChild(row);
+
+          row.querySelector('.btn-on').addEventListener('click', function() { sendAction(id, 'on'); });
+          row.querySelector('.btn-off').addEventListener('click', function() { sendAction(id, 'off'); });
+        }
+      }
+
+      const HIGHLIGHT_MS = 400;
+
+      function sendAction(id, status) {
+        const url = '/remote_action?id=' + id + '&status=' + status;
+        fetch(url)
+          .then(function(response) {
+            if (response.ok) {
+              var btn = document.querySelector('button[data-id="' + id + '"][data-status="' + status + '"]');
+              if (btn) {
+                btn.classList.add('active');
+                setTimeout(function() {
+                  document.querySelectorAll('.btn-on, .btn-off').forEach(function(b) { b.classList.remove('active'); });
+                }, HIGHLIGHT_MS);
+              }
+            } else {
+              console.error('remote_action failed:', response.status);
+            }
+          })
+          .catch(function(err) {
+            console.error('remote_action error:', err);
+          });
+      }
+    </script>
+  </body>
+</html>
